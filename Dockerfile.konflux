@@ -46,7 +46,7 @@ RUN EFFECTIVE_VERSION="${VERSION:-$(git describe --tags --always 2>/dev/null || 
     CLI_NAME="${CLI_NAME}"
 
 # Runtime stage
-FROM registry.redhat.io/openshift4/ose-cli-rhel9@sha256:6d6cb798e8b61d78106243dcdc7eb9e78413ba832ad835107261551c0be53158
+FROM registry.redhat.io/openshift4/ose-cli-rhel9@sha256:68bb23218e6e06f45832cf09a148b9c017ac4cfefa7f5935e3bddbd0916b1855
 
 # Build arguments for downloading architecture-specific binaries
 ARG TARGETARCH
