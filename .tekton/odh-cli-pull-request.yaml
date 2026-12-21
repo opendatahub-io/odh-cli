@@ -14,8 +14,8 @@ metadata:
       && (event == "pull_request" || event == "issue_comment")
       && (files.all.exists(p, ! p.matches('^\\.tekton/')) || ".tekton/odh-cli-pull-request.yaml".pathChanged())
   labels:
-    appstudio.openshift.io/application: rhoai-v3-7-ea-1
-    appstudio.openshift.io/component: odh-cli-v3-7-ea-1
+    appstudio.openshift.io/application: rhoai-v3-7
+    appstudio.openshift.io/component: odh-cli-v3-7
     pipelines.appstudio.openshift.io/type: build
   name: odh-cli-on-pull-request-48291
   namespace: rhoai-tenant
@@ -63,7 +63,7 @@ spec:
   - name: enable-slack-failure-notification
     value: "false"
   - name: rhoai-version
-    value: "3.7.0-ea.1"
+    value: "3.7.0"
   pipelineRef:
     resolver: git
     params:
@@ -85,7 +85,7 @@ spec:
           cpu: 500m
           memory: 1Gi
   taskRunTemplate:
-    serviceAccountName: build-pipeline-odh-cli-v3-7-ea-1
+    serviceAccountName: build-pipeline-odh-cli-v3-7
   workspaces:
   - name: git-auth
     secret:
