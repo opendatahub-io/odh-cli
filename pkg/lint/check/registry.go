@@ -2,7 +2,7 @@ package check
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"sync"
 )
 
@@ -176,7 +176,7 @@ func (r *CheckRegistry) AllCheckIDs() []string {
 		ids = append(ids, id)
 	}
 
-	sort.Strings(ids)
+	slices.Sort(ids)
 
 	return ids
 }

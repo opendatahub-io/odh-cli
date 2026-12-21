@@ -7,9 +7,11 @@ linters:
     - noinlineerr
     - varnamelen
     - exhaustruct
+    - exhaustruct_v5
     - ireturn
     - depguard
     - err113
+    - gomodguard
     - paralleltest
     - funcorder
     - funlen            # Some functions intentionally long for clarity
@@ -38,6 +40,17 @@ linters:
         linters:
           - wrapcheck  # Mocks must return errors as-is from testify/mock framework
   settings:
+    modernize:
+      disable:
+        # Go 1.27 elided embedded-field types in struct literals: pure style,
+        # ~370 sites of churn — adopt incrementally, not in this PR.
+        - embedlit
+    goconst:
+      ignore-string-values:
+        # Generic Kubernetes object field names: inline literals are clearer than package constants
+        - ^(apiVersion|kind|metadata|name|namespace)$
+        # Generic RBAC verbs
+        - ^(get|list|create|update|patch)$
     gomoddirectives:
       replace-allow-list:
         - github.com/opendatahub-io/opendatahub-operator/pkg/failureclassifier
@@ -45,6 +58,10 @@ linters:
       ignore-package-globs:
         - github.com/opendatahub-io/odh-cli/pkg/lint/check/validate
         - github.com/opendatahub-io/odh-cli/pkg/migrate/action
+        - github.com/opendatahub-io/odh-cli/pkg/util/errors
+        - github.com/opendatahub-io/odh-cli/pkg/cmd
+        # k8s not-found/forbidden sentinels are intentionally returned unwrapped
+        - k8s.io/apimachinery/pkg/api/errors
     cyclop:
       max-complexity: 15  # Increased from default 10
     gocognit:
@@ -68,6 +85,10 @@ linters:
           disabled: true  # Common practice for Gomega test assertions
         - name: var-naming
           disabled: true  # "types" and "util" are reasonable package names
+        - name: package-naming
+          disabled: true  # Renaming util/errors/json packages would touch every importer
+        - name: multiline-if-init
+          disabled: true  # Multi-line if-init is idiomatic Go; extracting the init adds verbosity without clarity
         - name: line-length-limit
           disabled: true  # 80 character limit is too restrictive for modern code
         - name: function-length
@@ -127,4 +148,3 @@ formatters:
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
-

@@ -1,6 +1,6 @@
 package resources
 
-import "sort"
+import "slices"
 
 const (
 	componentCRGroup = "components.platform.opendatahub.io"
@@ -39,7 +39,7 @@ func ComponentNames() []string {
 		names = append(names, name)
 	}
 
-	sort.Strings(names)
+	slices.Sort(names)
 
 	return names
 }
@@ -47,7 +47,7 @@ func ComponentNames() []string {
 func newComponentCR(resource, kind string) ResourceType {
 	return ResourceType{
 		Group:    componentCRGroup,
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     kind,
 		Resource: resource,
 	}

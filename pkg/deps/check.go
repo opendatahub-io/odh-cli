@@ -1,10 +1,11 @@
 package deps
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	operatorsv1alpha1 "github.com/operator-framework/api/pkg/operators/v1alpha1"
@@ -129,8 +130,8 @@ func CheckDependencies(ctx context.Context, kubeClient client.Client, manifest *
 	_ = g.Wait() // errors are captured in DependencyStatus.Error, not returned
 
 	// Sort by name for consistent output
-	sort.Slice(results, func(i, j int) bool {
-		return results[i].Name < results[j].Name
+	slices.SortFunc(results, func(a, b DependencyStatus) int {
+		return cmp.Compare(a.Name, b.Name)
 	})
 
 	return results, nil

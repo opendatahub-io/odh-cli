@@ -6,6 +6,23 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
+// Common API group, version, and kind values shared by the resource definitions below.
+const (
+	versionV1Alpha1 = "v1alpha1"
+	versionV1Beta1  = "v1beta1"
+
+	groupApps             = "apps"
+	groupKubeflow         = "kubeflow.org"
+	groupOperatorsCoreOS  = "operators.coreos.com"
+	groupMaistra          = "maistra.io"
+	groupServingKServe    = "serving.kserve.io"
+	groupStorageMigration = "storagemigration.k8s.io"
+
+	kindStorageVersionMigration = "StorageVersionMigration"
+
+	resourceStorageVersionMigration = "storageversionmigrations"
+)
+
 // ResourceType defines a Kubernetes resource with its GroupVersionKind and GroupVersionResource.
 type ResourceType struct {
 	Group    string
@@ -119,14 +136,14 @@ var (
 	// DataSciencePipelinesApplicationV1Alpha1 is the DSP DataSciencePipelinesApplication resource (v1alpha1).
 	DataSciencePipelinesApplicationV1Alpha1 = ResourceType{
 		Group:    "datasciencepipelinesapplications.opendatahub.io",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "DataSciencePipelinesApplication",
 		Resource: "datasciencepipelinesapplications",
 	}
 
 	// StatefulSet is the Kubernetes StatefulSet resource.
 	StatefulSet = ResourceType{
-		Group:    "apps",
+		Group:    groupApps,
 		Version:  "v1",
 		Kind:     "StatefulSet",
 		Resource: "statefulsets",
@@ -134,7 +151,7 @@ var (
 
 	// ReplicaSet is the Kubernetes ReplicaSet resource.
 	ReplicaSet = ResourceType{
-		Group:    "apps",
+		Group:    groupApps,
 		Version:  "v1",
 		Kind:     "ReplicaSet",
 		Resource: "replicasets",
@@ -142,7 +159,7 @@ var (
 
 	// DaemonSet is the Kubernetes DaemonSet resource.
 	DaemonSet = ResourceType{
-		Group:    "apps",
+		Group:    groupApps,
 		Version:  "v1",
 		Kind:     "DaemonSet",
 		Resource: "daemonsets",
@@ -150,7 +167,7 @@ var (
 
 	// Deployment is the Kubernetes Deployment resource.
 	Deployment = ResourceType{
-		Group:    "apps",
+		Group:    groupApps,
 		Version:  "v1",
 		Kind:     "Deployment",
 		Resource: "deployments",
@@ -238,7 +255,7 @@ var (
 
 	// Notebook is the Kubeflow Notebook resource.
 	Notebook = ResourceType{
-		Group:    "kubeflow.org",
+		Group:    groupKubeflow,
 		Version:  "v1",
 		Kind:     "Notebook",
 		Resource: "notebooks",
@@ -254,15 +271,15 @@ var (
 
 	// ClusterServiceVersion is the OLM ClusterServiceVersion resource for version detection.
 	ClusterServiceVersion = ResourceType{
-		Group:    "operators.coreos.com",
-		Version:  "v1alpha1",
+		Group:    groupOperatorsCoreOS,
+		Version:  versionV1Alpha1,
 		Kind:     "ClusterServiceVersion",
 		Resource: "clusterserviceversions",
 	}
 
 	Subscription = ResourceType{
-		Group:    "operators.coreos.com",
-		Version:  "v1alpha1",
+		Group:    groupOperatorsCoreOS,
+		Version:  versionV1Alpha1,
 		Kind:     "Subscription",
 		Resource: "subscriptions",
 	}
@@ -284,14 +301,14 @@ var (
 	}
 
 	InstallPlan = ResourceType{
-		Group:    "operators.coreos.com",
-		Version:  "v1alpha1",
+		Group:    groupOperatorsCoreOS,
+		Version:  versionV1Alpha1,
 		Kind:     "InstallPlan",
 		Resource: "installplans",
 	}
 
 	OperatorGroup = ResourceType{
-		Group:    "operators.coreos.com",
+		Group:    groupOperatorsCoreOS,
 		Version:  "v1",
 		Kind:     "OperatorGroup",
 		Resource: "operatorgroups",
@@ -300,7 +317,7 @@ var (
 	// ClusterQueue is the Kueue ClusterQueue resource.
 	ClusterQueue = ResourceType{
 		Group:    "kueue.x-k8s.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "ClusterQueue",
 		Resource: "clusterqueues",
 	}
@@ -308,23 +325,23 @@ var (
 	// LocalQueue is the Kueue LocalQueue resource.
 	LocalQueue = ResourceType{
 		Group:    "kueue.x-k8s.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "LocalQueue",
 		Resource: "localqueues",
 	}
 
 	// InferenceService is the KServe InferenceService resource.
 	InferenceService = ResourceType{
-		Group:    "serving.kserve.io",
-		Version:  "v1beta1",
+		Group:    groupServingKServe,
+		Version:  versionV1Beta1,
 		Kind:     "InferenceService",
 		Resource: "inferenceservices",
 	}
 
 	// ServingRuntime is the KServe ServingRuntime resource.
 	ServingRuntime = ResourceType{
-		Group:    "serving.kserve.io",
-		Version:  "v1alpha1",
+		Group:    groupServingKServe,
+		Version:  versionV1Alpha1,
 		Kind:     "ServingRuntime",
 		Resource: "servingruntimes",
 	}
@@ -347,7 +364,7 @@ var (
 
 	// PyTorchJob is the Kubeflow Training PyTorchJob resource.
 	PyTorchJob = ResourceType{
-		Group:    "kubeflow.org",
+		Group:    groupKubeflow,
 		Version:  "v1",
 		Kind:     "PyTorchJob",
 		Resource: "pytorchjobs",
@@ -355,7 +372,7 @@ var (
 
 	// TFJob is the Kubeflow Training TFJob resource.
 	TFJob = ResourceType{
-		Group:    "kubeflow.org",
+		Group:    groupKubeflow,
 		Version:  "v1",
 		Kind:     "TFJob",
 		Resource: "tfjobs",
@@ -363,7 +380,7 @@ var (
 
 	// MPIJob is the Kubeflow Training MPIJob resource.
 	MPIJob = ResourceType{
-		Group:    "kubeflow.org",
+		Group:    groupKubeflow,
 		Version:  "v1",
 		Kind:     "MPIJob",
 		Resource: "mpijobs",
@@ -371,7 +388,7 @@ var (
 
 	// XGBoostJob is the Kubeflow Training XGBoostJob resource.
 	XGBoostJob = ResourceType{
-		Group:    "kubeflow.org",
+		Group:    groupKubeflow,
 		Version:  "v1",
 		Kind:     "XGBoostJob",
 		Resource: "xgboostjobs",
@@ -380,7 +397,7 @@ var (
 	// TrainJob is the Kubeflow Trainer v2 TrainJob resource.
 	TrainJob = ResourceType{
 		Group:    "trainer.kubeflow.org",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "TrainJob",
 		Resource: "trainjobs",
 	}
@@ -388,7 +405,7 @@ var (
 	// GuardrailsOrchestrator is the TrustyAI GuardrailsOrchestrator resource.
 	GuardrailsOrchestrator = ResourceType{
 		Group:    "trustyai.opendatahub.io",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "GuardrailsOrchestrator",
 		Resource: "guardrailsorchestrators",
 	}
@@ -445,7 +462,7 @@ var (
 	// During upgrade to 3.x, these are auto-migrated to infrastructure.opendatahub.io.
 	HardwareProfile = ResourceType{
 		Group:    "dashboard.opendatahub.io",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "HardwareProfile",
 		Resource: "hardwareprofiles",
 	}
@@ -461,7 +478,7 @@ var (
 	// LlamaStackDistribution is the LlamaStack distribution configuration resource.
 	LlamaStackDistribution = ResourceType{
 		Group:    "llamastack.io",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "LlamaStackDistribution",
 		Resource: "llamastackdistributions",
 	}
@@ -469,7 +486,7 @@ var (
 	// OGXServer is the OGX server resource that replaced LlamaStackDistribution in 3.5.
 	OGXServer = ResourceType{
 		Group:    "ogx.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "OGXServer",
 		Resource: "ogxservers",
 	}
@@ -477,7 +494,7 @@ var (
 	// Kuadrant is the Kuadrant gateway API resource.
 	Kuadrant = ResourceType{
 		Group:    "kuadrant.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "Kuadrant",
 		Resource: "kuadrants",
 	}
@@ -485,15 +502,15 @@ var (
 	// Authorino is the Authorino operator resource.
 	Authorino = ResourceType{
 		Group:    "operator.authorino.kuadrant.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "Authorino",
 		Resource: "authorinos",
 	}
 
 	// LLMInferenceService is the llm-d LLMInferenceService resource.
 	LLMInferenceService = ResourceType{
-		Group:    "serving.kserve.io",
-		Version:  "v1alpha1",
+		Group:    groupServingKServe,
+		Version:  versionV1Alpha1,
 		Kind:     "LLMInferenceService",
 		Resource: "llminferenceservices",
 	}
@@ -558,14 +575,14 @@ var (
 	// TrustyAIService is the TrustyAI operator's TrustyAIService resource.
 	TrustyAIService = ResourceType{
 		Group:    "trustyai.opendatahub.io",
-		Version:  "v1alpha1",
+		Version:  versionV1Alpha1,
 		Kind:     "TrustyAIService",
 		Resource: "trustyaiservices",
 	}
 
 	// ServiceMeshControlPlane is the OSSM v2 ServiceMeshControlPlane resource.
 	ServiceMeshControlPlane = ResourceType{
-		Group:    "maistra.io",
+		Group:    groupMaistra,
 		Version:  "v2",
 		Kind:     "ServiceMeshControlPlane",
 		Resource: "servicemeshcontrolplanes",
@@ -573,7 +590,7 @@ var (
 
 	// ServiceMeshMemberRoll is the OSSM ServiceMeshMemberRoll resource.
 	ServiceMeshMemberRoll = ResourceType{
-		Group:    "maistra.io",
+		Group:    groupMaistra,
 		Version:  "v1",
 		Kind:     "ServiceMeshMemberRoll",
 		Resource: "servicemeshmemberrolls",
@@ -581,7 +598,7 @@ var (
 
 	// ServiceMeshMember is the OSSM v1 ServiceMeshMember resource.
 	ServiceMeshMember = ResourceType{
-		Group:    "maistra.io",
+		Group:    groupMaistra,
 		Version:  "v1",
 		Kind:     "ServiceMeshMember",
 		Resource: "servicemeshmembers",
@@ -590,7 +607,7 @@ var (
 	// VirtualService is the Istio VirtualService resource.
 	VirtualService = ResourceType{
 		Group:    "networking.istio.io",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "VirtualService",
 		Resource: "virtualservices",
 	}
@@ -598,7 +615,7 @@ var (
 	// KnativeServing is the Knative Serving operator resource.
 	KnativeServing = ResourceType{
 		Group:    "operator.knative.dev",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "KnativeServing",
 		Resource: "knativeservings",
 	}
@@ -606,33 +623,33 @@ var (
 	// KnativeEventing is the Knative Eventing operator resource.
 	KnativeEventing = ResourceType{
 		Group:    "operator.knative.dev",
-		Version:  "v1beta1",
+		Version:  versionV1Beta1,
 		Kind:     "KnativeEventing",
 		Resource: "knativeeventings",
 	}
 
 	// StorageVersionMigration is the stable Kubernetes storage migration API.
 	StorageVersionMigration = ResourceType{
-		Group: "storagemigration.k8s.io", Version: "v1",
-		Kind: "StorageVersionMigration", Resource: "storageversionmigrations",
+		Group: groupStorageMigration, Version: "v1",
+		Kind: kindStorageVersionMigration, Resource: resourceStorageVersionMigration,
 	}
 
 	// StorageVersionMigrationBeta is the Kubernetes beta storage migration API.
 	StorageVersionMigrationBeta = ResourceType{
-		Group: "storagemigration.k8s.io", Version: "v1beta1",
-		Kind: "StorageVersionMigration", Resource: "storageversionmigrations",
+		Group: groupStorageMigration, Version: versionV1Beta1,
+		Kind: kindStorageVersionMigration, Resource: resourceStorageVersionMigration,
 	}
 
 	// StorageVersionMigrationAlpha is the Kubernetes alpha storage migration API.
 	StorageVersionMigrationAlpha = ResourceType{
-		Group: "storagemigration.k8s.io", Version: "v1alpha1",
-		Kind: "StorageVersionMigration", Resource: "storageversionmigrations",
+		Group: groupStorageMigration, Version: versionV1Alpha1,
+		Kind: kindStorageVersionMigration, Resource: resourceStorageVersionMigration,
 	}
 
 	// OpenShiftStorageVersionMigration is the OpenShift storage migrator API.
 	OpenShiftStorageVersionMigration = ResourceType{
-		Group: "migration.k8s.io", Version: "v1alpha1",
-		Kind: "StorageVersionMigration", Resource: "storageversionmigrations",
+		Group: "migration.k8s.io", Version: versionV1Alpha1,
+		Kind: kindStorageVersionMigration, Resource: resourceStorageVersionMigration,
 	}
 
 	// KnativeService is the Knative Service (KService) resource.

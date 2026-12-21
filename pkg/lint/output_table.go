@@ -2,10 +2,11 @@ package lint
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"io"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -108,22 +109,20 @@ func collectSortedRows(results []check.CheckExecution) []sortableRow {
 		}
 	}
 
-	sort.Slice(rows, func(i, j int) bool {
-		gi, gj := groupSortPriority(rows[i].row.Group), groupSortPriority(rows[j].row.Group)
-		if gi != gj {
-			return gi < gj
+	slices.SortFunc(rows, func(a, b sortableRow) int {
+		if c := cmp.Compare(groupSortPriority(a.row.Group), groupSortPriority(b.row.Group)); c != 0 {
+			return c
 		}
 
-		if rows[i].row.Kind != rows[j].row.Kind {
-			return rows[i].row.Kind < rows[j].row.Kind
+		if c := cmp.Compare(a.row.Kind, b.row.Kind); c != 0 {
+			return c
 		}
 
-		pi, pj := impactSortPriority(rows[i].impact), impactSortPriority(rows[j].impact)
-		if pi != pj {
-			return pi < pj
+		if c := cmp.Compare(impactSortPriority(a.impact), impactSortPriority(b.impact)); c != 0 {
+			return c
 		}
 
-		return rows[i].row.Check < rows[j].row.Check
+		return cmp.Compare(a.row.Check, b.row.Check)
 	})
 
 	return rows
@@ -309,22 +308,20 @@ func buildVerboseRows(
 	}
 
 	// Sort rows identically to the summary table: group → kind → impact → check.
-	sort.Slice(rows, func(i, j int) bool {
-		gi, gj := groupSortPriority(rows[i].group), groupSortPriority(rows[j].group)
-		if gi != gj {
-			return gi < gj
+	slices.SortFunc(rows, func(a, b *verboseRow) int {
+		if c := cmp.Compare(groupSortPriority(a.group), groupSortPriority(b.group)); c != 0 {
+			return c
 		}
 
-		if rows[i].kind != rows[j].kind {
-			return rows[i].kind < rows[j].kind
+		if c := cmp.Compare(a.kind, b.kind); c != 0 {
+			return c
 		}
 
-		pi, pj := impactSortPriority(checkMaxImpact(rows[i].exec)), impactSortPriority(checkMaxImpact(rows[j].exec))
-		if pi != pj {
-			return pi < pj
+		if c := cmp.Compare(impactSortPriority(checkMaxImpact(a.exec)), impactSortPriority(checkMaxImpact(b.exec))); c != 0 {
+			return c
 		}
 
-		return rows[i].check < rows[j].check
+		return cmp.Compare(a.check, b.check)
 	})
 
 	return rows

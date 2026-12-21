@@ -2,7 +2,7 @@ package get
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/opendatahub-io/odh-cli/pkg/resources"
@@ -65,7 +65,7 @@ func Names() []string {
 		names = append(names, name)
 	}
 
-	sort.Strings(names)
+	slices.Sort(names)
 
 	return names
 }

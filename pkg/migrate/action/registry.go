@@ -1,9 +1,10 @@
 package action
 
 import (
+	"cmp"
 	"fmt"
 	"path/filepath"
-	"sort"
+	"slices"
 	"sync"
 )
 
@@ -67,8 +68,8 @@ func (r *ActionRegistry) ListAll() []Action {
 		actions = append(actions, action)
 	}
 
-	sort.Slice(actions, func(i int, j int) bool {
-		return actions[i].ID() < actions[j].ID()
+	slices.SortFunc(actions, func(a, b Action) int {
+		return cmp.Compare(a.ID(), b.ID())
 	})
 
 	return actions
@@ -93,8 +94,8 @@ func (r *ActionRegistry) ListByPhase(phase ActionPhase) []Action {
 		}
 	}
 
-	sort.Slice(filtered, func(i, j int) bool {
-		return filtered[i].ID() < filtered[j].ID()
+	slices.SortFunc(filtered, func(a, b Action) int {
+		return cmp.Compare(a.ID(), b.ID())
 	})
 
 	return filtered
@@ -129,8 +130,8 @@ func (r *ActionRegistry) ListByFilter(
 		}
 	}
 
-	sort.Slice(matched, func(i int, j int) bool {
-		return matched[i].ID() < matched[j].ID()
+	slices.SortFunc(matched, func(a, b Action) int {
+		return cmp.Compare(a.ID(), b.ID())
 	})
 
 	return matched, nil

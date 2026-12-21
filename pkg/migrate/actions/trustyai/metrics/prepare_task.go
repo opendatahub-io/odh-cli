@@ -15,8 +15,8 @@ import (
 
 const (
 	backupTimestampFmt   = "20060102-150405"
-	backupFilePermission = 0o644
-	backupDirPermission  = 0o755
+	backupFilePermission = 0o600
+	backupDirPermission  = 0o750
 	metricTypeFairness   = "fairness"
 )
 

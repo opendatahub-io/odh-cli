@@ -31,8 +31,8 @@ const (
 	dumpFileName          = "dump.sql"
 	dataSubDir            = "data"
 	operatorVolumeName    = "volume"
-	backupDirPermission   = 0o755
-	backupFilePermission  = 0o644
+	backupDirPermission   = 0o750
+	backupFilePermission  = 0o600
 )
 
 //nolint:gochecknoglobals // Static key lists for credential extraction; Go has no const slices.

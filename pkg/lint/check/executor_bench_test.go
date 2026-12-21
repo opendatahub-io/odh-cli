@@ -2,6 +2,7 @@ package check_test
 
 import (
 	"context"
+	"strconv"
 	"testing"
 
 	"github.com/blang/semver/v4"
@@ -147,7 +148,7 @@ func newBenchmarkCheck(categoryStr string, index int) *benchmarkCheck {
 	}
 
 	return &benchmarkCheck{
-		id:    categoryStr + ".bench" + string(rune('0'+index)),
+		id:    categoryStr + ".bench" + strconv.Itoa(index),
 		group: group,
 	}
 }
@@ -169,7 +170,7 @@ func (c *benchmarkCheck) Group() check.CheckGroup {
 }
 
 func (c *benchmarkCheck) CheckKind() string {
-	return "bench" + string(rune('0'+len(c.id)))
+	return "bench" + strconv.Itoa(len(c.id))
 }
 
 func (c *benchmarkCheck) CheckType() string {
@@ -183,7 +184,7 @@ func (c *benchmarkCheck) CanApply(_ context.Context, _ check.Target) (bool, erro
 func (c *benchmarkCheck) Validate(_ context.Context, _ check.Target) (*result.DiagnosticResult, error) {
 	dr := result.New(
 		string(c.group),
-		"bench"+string(rune('0'+len(c.id))),
+		"bench"+strconv.Itoa(len(c.id)),
 		c.id,
 		c.Description(),
 	)

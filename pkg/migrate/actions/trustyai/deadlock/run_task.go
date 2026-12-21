@@ -1,9 +1,10 @@
 package deadlock
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"sort"
+	"slices"
 
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -177,12 +178,12 @@ func detectDeadlocks(ctx context.Context, target action.Target) ([]deadlockInfo,
 		}
 	}
 
-	sort.Slice(deadlocks, func(i, j int) bool {
-		if deadlocks[i].namespace != deadlocks[j].namespace {
-			return deadlocks[i].namespace < deadlocks[j].namespace
+	slices.SortFunc(deadlocks, func(a, b deadlockInfo) int {
+		if c := cmp.Compare(a.namespace, b.namespace); c != 0 {
+			return c
 		}
 
-		return deadlocks[i].inferenceService < deadlocks[j].inferenceService
+		return cmp.Compare(a.inferenceService, b.inferenceService)
 	})
 
 	return deadlocks, nil

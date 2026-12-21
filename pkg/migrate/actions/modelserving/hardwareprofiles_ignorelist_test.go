@@ -76,7 +76,8 @@ func TestHardwareProfilesIgnorelistAction_RunExecute(t *testing.T) {
 		isvcConfig := map[string]any{
 			"serviceAnnotationDisallowedList": []string{},
 		}
-		isvcConfigJSON, _ := json.Marshal(isvcConfig)
+		isvcConfigJSON, err := json.Marshal(isvcConfig)
+		g.Expect(err).NotTo(HaveOccurred())
 
 		dsci := newDSCI(testApplicationsNamespace)
 		configMap := newISVCConfigMap(testApplicationsNamespace, nil, string(isvcConfigJSON))
@@ -159,7 +160,8 @@ func TestHardwareProfilesIgnorelistAction_RunExecute(t *testing.T) {
 		isvcConfig := map[string]any{
 			"serviceAnnotationDisallowedList": []string{},
 		}
-		isvcConfigJSON, _ := json.Marshal(isvcConfig)
+		isvcConfigJSON, err := json.Marshal(isvcConfig)
+		g.Expect(err).NotTo(HaveOccurred())
 
 		dsci := newDSCI(testApplicationsNamespace)
 		configMap := newISVCConfigMap(testApplicationsNamespace, nil, string(isvcConfigJSON))

@@ -1,11 +1,12 @@
 package notebook
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	iolib "io"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -167,13 +168,13 @@ func (c *ImpactedWorkloadsCheck) FormatVerboseOutput(out iolib.Writer, dr *resul
 	}
 
 	// Sort image groups: problematic (incompatible) before custom, then by imageRef for determinism.
-	sort.SliceStable(groups, func(i, j int) bool {
-		oi, oj := imageStatusOrder(groups[i].imageStatus), imageStatusOrder(groups[j].imageStatus)
+	slices.SortStableFunc(groups, func(a, b imageGroup) int {
+		oi, oj := imageStatusOrder(a.imageStatus), imageStatusOrder(b.imageStatus)
 		if oi != oj {
-			return oi < oj
+			return cmp.Compare(oi, oj)
 		}
 
-		return groups[i].imageRef < groups[j].imageRef
+		return cmp.Compare(a.imageRef, b.imageRef)
 	})
 
 	for _, g := range groups {
@@ -185,11 +186,11 @@ func (c *ImpactedWorkloadsCheck) FormatVerboseOutput(out iolib.Writer, dr *resul
 		for ns := range g.namespaces {
 			namespaces = append(namespaces, ns)
 		}
-		sort.Strings(namespaces)
+		slices.Sort(namespaces)
 
 		for _, ns := range namespaces {
 			names := g.namespaces[ns]
-			sort.Strings(names)
+			slices.Sort(names)
 
 			if ns == "" {
 				// Cluster-scoped objects listed without namespace header.
@@ -1316,9 +1317,9 @@ func parseImageReference(image string) imageRef {
 	pathWithoutDigest := image
 
 	// Extract SHA if present.
-	if idx := strings.LastIndex(image, "@"); idx != -1 {
-		ref.SHA = image[idx+1:]
-		pathWithoutDigest = image[:idx]
+	if before, after, found := strings.CutLast(image, "@"); found {
+		ref.SHA = after
+		pathWithoutDigest = before
 	}
 
 	// Extract tag if present (from the path without digest).
