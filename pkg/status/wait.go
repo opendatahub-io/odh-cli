@@ -53,7 +53,7 @@ func (c *Command) runWaitFor(ctx context.Context) error {
 	})
 
 	if err != nil {
-		return err //nolint:wrapcheck // structured wait errors propagate as-is
+		return err
 	}
 
 	return c.output(context.WithoutCancel(ctx), lastReport, lastDepStatuses)

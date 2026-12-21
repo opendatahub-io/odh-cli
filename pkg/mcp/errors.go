@@ -33,8 +33,7 @@ func mapErrorToResult(err error) *mcp.CallToolResult {
 }
 
 func unwrapAlreadyHandled(err error) error {
-	var structured *clierrors.StructuredError
-	if errors.As(err, &structured) {
+	if structured, ok := errors.AsType[*clierrors.StructuredError](err); ok {
 		return structured
 	}
 

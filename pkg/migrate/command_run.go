@@ -59,7 +59,7 @@ func (c *RunCommand) ActionIDs() []string {
 func (c *RunCommand) AddFlags(fs *pflag.FlagSet) {
 	c.flags = fs
 	fs.StringVarP((*string)(&c.OutputFormat), "output", "o", string(OutputFormatTable), "Output format: table, json, yaml")
-	_ = fs.SetAnnotation("output", api.AnnotationValidValues, []string{"table", "json", "yaml"})
+	_ = fs.SetAnnotation("output", api.AnnotationValidValues, []string{string(OutputFormatTable), string(OutputFormatJSON), string(OutputFormatYAML)})
 	fs.BoolVarP(&c.Verbose, "verbose", "v", false, flagDescRunVerbose)
 	fs.DurationVar(&c.Timeout, "timeout", c.Timeout, flagDescRunTimeout)
 	fs.BoolVar(&c.DryRun, "dry-run", false, flagDescRunDryRun)
@@ -68,7 +68,7 @@ func (c *RunCommand) AddFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&c.TargetVersion, "target-version", "", flagDescRunTargetVersion)
 	fs.StringVar(&c.Phase, "phase", "", flagDescRunPhase)
 	// Empty string is intentionally excluded: it means "flag not provided" (the default), not a user-selectable value.
-	_ = fs.SetAnnotation("phase", api.AnnotationValidValues, []string{"pre-upgrade", "post-upgrade", "pre-enablement"})
+	_ = fs.SetAnnotation("phase", api.AnnotationValidValues, []string{string(action.PhasePreUpgrade), string(action.PhasePostUpgrade), string(action.PhasePreEnablement)})
 	fs.BoolVar(&c.FromStdin, "from-stdin", false, stdin.FlagDesc)
 
 	// Throttling settings
@@ -127,7 +127,6 @@ func (c *RunCommand) Complete() error {
 	// Parse stdin configuration if --from-stdin is specified
 	if c.FromStdin {
 		if err := c.parseStdinConfig(); err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation, err)
 		}
 	}
@@ -206,7 +205,6 @@ func (c *RunCommand) Run(ctx context.Context) error {
 	c.MigrationIDs = resolvedIDs
 
 	if len(c.MigrationIDs) == 0 {
-		//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 		return clierrors.NewExitCodeError(clierrors.ExitValidation,
 			fmt.Errorf("no applicable migrations found for phase %s", string(effectivePhase)))
 	}
@@ -241,7 +239,6 @@ func (c *RunCommand) runMigrationMode(
 
 		selectedAction, ok := c.registry.Get(migrationID)
 		if !ok {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("migration %q not found", migrationID))
 		}
@@ -277,14 +274,12 @@ func (c *RunCommand) runMigrationMode(
 
 		runTask := selectedAction.Run()
 		if runTask == nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("migration %q has no run task", migrationID))
 		}
 
 		actionResult, err := runTask.Execute(ctx, target)
 		if err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("migration failed: %w", err))
 		}
@@ -294,7 +289,6 @@ func (c *RunCommand) runMigrationMode(
 		if !actionResult.Status.Completed {
 			c.IO.Errorf("Migration %s incomplete - please review the output above", migrationID)
 
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("migration halted: %s", migrationID))
 		}

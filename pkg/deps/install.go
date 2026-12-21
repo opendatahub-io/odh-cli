@@ -166,7 +166,7 @@ func (c *InstallCommand) AddFlags(fs *pflag.FlagSet) {
 func (c *InstallCommand) Complete() error {
 	if c.FromStdin {
 		if err := c.parseStdinConfig(); err != nil {
-			return clierrors.NewExitCodeError(clierrors.ExitValidation, err) //nolint:wrapcheck // NewExitCodeError is a same-module constructor
+			return clierrors.NewExitCodeError(clierrors.ExitValidation, err)
 		}
 	}
 

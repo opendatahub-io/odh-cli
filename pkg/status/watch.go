@@ -30,7 +30,7 @@ func (c *Command) runWatch(ctx context.Context) error {
 		timeout = c.Timeout
 	}
 
-	return c.RunWatch(ctx, cmd.WatchRunConfig{ //nolint:wrapcheck // structured watch errors propagate as-is
+	return c.RunWatch(ctx, cmd.WatchRunConfig{
 		Timeout:      timeout,
 		PollInterval: c.PollInterval,
 		ErrOut:       c.IO.ErrOut(),

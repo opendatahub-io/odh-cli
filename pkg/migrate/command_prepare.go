@@ -56,7 +56,7 @@ func (c *PrepareCommand) ActionIDs() []string {
 
 func (c *PrepareCommand) AddFlags(fs *pflag.FlagSet) {
 	fs.StringVarP((*string)(&c.OutputFormat), "output", "o", string(OutputFormatTable), "Output format: table, json, yaml")
-	_ = fs.SetAnnotation("output", api.AnnotationValidValues, []string{"table", "json", "yaml"})
+	_ = fs.SetAnnotation("output", api.AnnotationValidValues, []string{string(OutputFormatTable), string(OutputFormatJSON), string(OutputFormatYAML)})
 	fs.BoolVarP(&c.Verbose, "verbose", "v", false, flagDescPrepareVerbose)
 	fs.DurationVar(&c.Timeout, "timeout", c.Timeout, flagDescPrepareTimeout)
 	fs.BoolVar(&c.DryRun, "dry-run", false, flagDescPrepareDryRun)
@@ -66,7 +66,7 @@ func (c *PrepareCommand) AddFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&c.TargetVersion, "target-version", "", flagDescPrepareTargetVersion)
 	fs.StringVar(&c.Phase, "phase", "", flagDescPreparePhase)
 	// Empty string is intentionally excluded: it means "flag not provided" (the default), not a user-selectable value.
-	_ = fs.SetAnnotation("phase", api.AnnotationValidValues, []string{"pre-upgrade", "post-upgrade", "pre-enablement"})
+	_ = fs.SetAnnotation("phase", api.AnnotationValidValues, []string{string(action.PhasePreUpgrade), string(action.PhasePostUpgrade), string(action.PhasePreEnablement)})
 
 	// Throttling settings
 	fs.Float32Var(&c.QPS, "qps", c.QPS, "Kubernetes API QPS limit (queries per second)")
@@ -177,7 +177,6 @@ func (c *PrepareCommand) Run(ctx context.Context) error {
 	c.MigrationIDs = resolvedIDs
 
 	if len(c.MigrationIDs) == 0 {
-		//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 		return clierrors.NewExitCodeError(clierrors.ExitValidation,
 			fmt.Errorf("no applicable migrations found for phase %s", string(effectivePhase)))
 	}
@@ -210,7 +209,6 @@ func (c *PrepareCommand) runPrepareMode(
 
 		selectedAction, ok := c.registry.Get(migrationID)
 		if !ok {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("migration %q not found", migrationID))
 		}
@@ -255,7 +253,6 @@ func (c *PrepareCommand) runPrepareMode(
 
 		actionResult, err := prepareTask.Execute(ctx, target)
 		if err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("preparation failed: %w", err))
 		}
@@ -265,7 +262,6 @@ func (c *PrepareCommand) runPrepareMode(
 		if !actionResult.Status.Completed {
 			c.IO.Errorf("Preparation %s incomplete - please review the output above", migrationID)
 
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation,
 				fmt.Errorf("preparation halted: %s", migrationID))
 		}

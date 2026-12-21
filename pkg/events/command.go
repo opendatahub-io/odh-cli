@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -200,7 +200,7 @@ func init() {
 		validComponents = append(validComponents, name)
 	}
 
-	sort.Strings(validComponents)
+	slices.Sort(validComponents)
 }
 
 // ValidComponents returns a copy of the sorted list of valid component names.

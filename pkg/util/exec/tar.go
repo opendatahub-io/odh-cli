@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	tarDirPermission  = 0o755
-	tarFilePermission = 0o644
+	tarDirPermission  = 0o750
+	tarFilePermission = 0o600
 
 	// maxTrailingTarBytes is the maximum number of trailing bytes we drain from
 	// the pipe after tar extraction finishes. This prevents a compromised or

@@ -1,10 +1,11 @@
 package training
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"time"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -88,16 +89,16 @@ func EnumerateWorkloads(ctx context.Context, k8sClient client.Client) ([]Workloa
 		return nil, failures, errors.New("failed to list any training workload types")
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		if entries[i].Namespace != entries[j].Namespace {
-			return entries[i].Namespace < entries[j].Namespace
+	slices.SortFunc(entries, func(a, b WorkloadEntry) int {
+		if c := cmp.Compare(a.Namespace, b.Namespace); c != 0 {
+			return c
 		}
 
-		if entries[i].Kind != entries[j].Kind {
-			return entries[i].Kind < entries[j].Kind
+		if c := cmp.Compare(a.Kind, b.Kind); c != 0 {
+			return c
 		}
 
-		return entries[i].Name < entries[j].Name
+		return cmp.Compare(a.Name, b.Name)
 	})
 
 	return entries, failures, nil
@@ -124,8 +125,8 @@ func ExtractJobStatus(obj *unstructured.Unstructured) string {
 		return statusUnknown
 	}
 
-	for i := len(conditions) - 1; i >= 0; i-- {
-		cond, ok := conditions[i].(map[string]any)
+	for _, condition := range slices.Backward(conditions) {
+		cond, ok := condition.(map[string]any)
 		if !ok {
 			continue
 		}

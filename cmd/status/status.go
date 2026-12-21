@@ -14,8 +14,6 @@ import (
 )
 
 // handleErr writes the error in structured or text format and returns an already-handled error.
-//
-//nolint:wrapcheck // NewAlreadyHandledError is a sentinel, not meant to be wrapped
 func handleErr(w io.Writer, err error, outputFormat string) error {
 	if clierrors.WriteStructuredError(w, err, outputFormat) {
 		return clierrors.NewAlreadyHandledError(err)

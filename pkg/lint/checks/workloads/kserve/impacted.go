@@ -1,10 +1,11 @@
 package kserve
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
-	"sort"
+	"slices"
 	"strconv"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -235,12 +236,12 @@ func (c *ImpactedWorkloadsCheck) FormatVerboseOutput(out io.Writer, dr *result.D
 	}
 
 	// Sort by namespace, then by name
-	sort.Slice(isvcs, func(i, j int) bool {
-		if isvcs[i].Namespace != isvcs[j].Namespace {
-			return isvcs[i].Namespace < isvcs[j].Namespace
+	slices.SortFunc(isvcs, func(a, b inferenceServiceRow) int {
+		if c := cmp.Compare(a.Namespace, b.Namespace); c != 0 {
+			return c
 		}
 
-		return isvcs[i].Name < isvcs[j].Name
+		return cmp.Compare(a.Name, b.Name)
 	})
 
 	// Render table with InferenceService details

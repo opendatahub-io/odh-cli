@@ -23,9 +23,9 @@ import (
 
 const (
 	// Directory permissions for backup output directories.
-	dirPermissions = 0o755
+	dirPermissions = 0o750
 	// File permissions for backup YAML files.
-	filePermissions = 0o644
+	filePermissions = 0o600
 )
 
 // Command handles the backup operation.

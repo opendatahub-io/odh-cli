@@ -77,7 +77,6 @@ func (c *EnableCommand) Complete() error {
 	// Parse stdin configuration if --from-stdin is specified
 	if c.FromStdin {
 		if err := c.parseStdinConfig(); err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation, err)
 		}
 	}
@@ -230,7 +229,6 @@ func (c *DisableCommand) Complete() error {
 	// Parse stdin configuration if --from-stdin is specified
 	if c.FromStdin {
 		if err := c.parseStdinConfig(); err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation, err)
 		}
 	}

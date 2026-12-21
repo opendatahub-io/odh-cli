@@ -184,11 +184,11 @@ func (c *Command) Validate() error {
 	}
 
 	if err := c.ValidateWatch(c.HasWaitMode(), string(c.OutputFormat), []string{"json", "yaml"}, c.Timeout, c.PollInterval); err != nil {
-		return err //nolint:wrapcheck // structured validation errors propagate as-is
+		return err
 	}
 
 	if err := c.ValidateWait(c.Timeout); err != nil {
-		return err //nolint:wrapcheck // structured validation errors propagate as-is
+		return err
 	}
 
 	if !c.HasWaitMode() && !c.Watch && c.Timeout <= 0 {

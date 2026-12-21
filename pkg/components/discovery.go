@@ -1,9 +1,10 @@
 package components
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"sort"
+	"slices"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 
@@ -45,8 +46,8 @@ func ExtractComponents(dsc *unstructured.Unstructured) ([]ComponentInfo, error) 
 		})
 	}
 
-	sort.Slice(components, func(i, j int) bool {
-		return components[i].Name < components[j].Name
+	slices.SortFunc(components, func(a, b ComponentInfo) int {
+		return cmp.Compare(a.Name, b.Name)
 	})
 
 	return components, nil
@@ -92,7 +93,7 @@ func sortedKeys(m map[string]any) []string {
 		keys = append(keys, k)
 	}
 
-	sort.Strings(keys)
+	slices.Sort(keys)
 
 	return keys
 }
