@@ -1317,9 +1317,9 @@ func parseImageReference(image string) imageRef {
 	pathWithoutDigest := image
 
 	// Extract SHA if present.
-	if idx := strings.LastIndex(image, "@"); idx != -1 {
-		ref.SHA = image[idx+1:]
-		pathWithoutDigest = image[:idx]
+	if before, after, found := strings.CutLast(image, "@"); found {
+		ref.SHA = after
+		pathWithoutDigest = before
 	}
 
 	// Extract tag if present (from the path without digest).

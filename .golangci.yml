@@ -40,6 +40,11 @@ linters:
         linters:
           - wrapcheck  # Mocks must return errors as-is from testify/mock framework
   settings:
+    modernize:
+      disable:
+        # Go 1.27 elided embedded-field types in struct literals: pure style,
+        # ~370 sites of churn — adopt incrementally, not in this PR.
+        - embedlit
     goconst:
       ignore-string-values:
         # Generic Kubernetes object field names: inline literals are clearer than package constants
