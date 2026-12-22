@@ -61,13 +61,11 @@ func ExitCodeFromError(err error) ExitCode {
 		return ExitSuccess
 	}
 
-	var exitErr *ExitCodeError
-	if errors.As(err, &exitErr) {
+	if exitErr, ok := errors.AsType[*ExitCodeError](err); ok {
 		return exitErr.Code
 	}
 
-	var structErr *StructuredError
-	if errors.As(err, &structErr) {
+	if structErr, ok := errors.AsType[*StructuredError](err); ok {
 		// Honor explicit ExitCode if set; otherwise derive from Category.
 		if structErr.ExitCode != 0 {
 			return ExitCode(structErr.ExitCode)

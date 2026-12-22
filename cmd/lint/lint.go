@@ -72,7 +72,6 @@ const cmdExample = `
 // wrapHandledError wraps an error as already-handled with its derived exit code,
 // used when the error has been rendered to output and should not be printed again.
 func wrapHandledError(err error) error {
-	//nolint:wrapcheck // NewAlreadyHandledError is a same-module constructor
 	return clierrors.NewAlreadyHandledError(
 		clierrors.NewExitCodeError(clierrors.ExitCodeFromError(err), err),
 	)

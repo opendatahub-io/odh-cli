@@ -143,7 +143,7 @@ func runDiagnostic(cmd *cobra.Command, restConfig *rest.Config, jsonOutput bool,
 	}
 
 	if !report.Healthy {
-		return clierrors.NewAlreadyHandledError(errors.New("issues found")) //nolint:wrapcheck
+		return clierrors.NewAlreadyHandledError(errors.New("issues found"))
 	}
 
 	return nil

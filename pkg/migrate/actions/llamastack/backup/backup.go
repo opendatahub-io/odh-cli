@@ -471,10 +471,10 @@ func enforcePermissions(dir string) error {
 		}
 
 		if d.IsDir() {
-			return os.Chmod(path, dirPerms)
+			return os.Chmod(path, dirPerms) //nolint:gosec // G302: directories need the execute bit; G122: symlinks are skipped above.
 		}
 
-		return os.Chmod(path, filePerms)
+		return os.Chmod(path, filePerms) //nolint:gosec // G122: symlinks are skipped above and the tree is freshly written by this tool.
 	}); err != nil {
 		return fmt.Errorf("walking directory %s: %w", dir, err)
 	}
@@ -531,7 +531,7 @@ func findCLI() (string, error) {
 // Returns (true, nil) if the directory exists, (false, nil) if it does not,
 // and (false, err) if the exec command itself failed.
 func checkPodDataDir(ctx context.Context, cliBin, ns, podName string) (bool, error) {
-	cmd := exec.CommandContext(ctx, cliBin, "exec", "-n", ns, podName, "-c", "llama-stack", "--", "test", "-d", podDataPath)
+	cmd := exec.CommandContext(ctx, cliBin, "exec", "-n", ns, podName, "-c", "llama-stack", "--", "test", "-d", podDataPath) //nolint:gosec // G204: cliBin is resolved via exec.LookPath (oc or kubectl) with a fixed argument list.
 	if err := cmd.Run(); err != nil {
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {

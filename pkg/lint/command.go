@@ -60,6 +60,9 @@ import (
 // Verify Command implements cmd.Command interface at compile time.
 var _ cmd.Command = (*Command)(nil)
 
+// deploymentModeAll is the default ISVC deployment mode filter (all modes).
+const deploymentModeAll = "all"
+
 const (
 	msgProhibitedOrBlocking = "prohibited or blocking findings detected: upgrade cannot proceed"
 	msgAdvisoryFindings     = "advisory findings detected: review recommended before upgrade"
@@ -181,7 +184,7 @@ func NewCommand(
 	c := &Command{
 		SharedOptions:      shared,
 		registry:           registry,
-		ISVCDeploymentMode: "all",
+		ISVCDeploymentMode: deploymentModeAll,
 	}
 
 	// Apply functional options
@@ -206,8 +209,8 @@ func (c *Command) AddFlags(fs *pflag.FlagSet) {
 	fs.BoolVar(&c.Debug, "debug", false, flagDescDebug)
 	fs.BoolVar(&c.NoColor, "no-color", false, flagDescNoColor)
 	fs.DurationVar(&c.Timeout, "timeout", c.Timeout, flagDescTimeout)
-	fs.StringVar(&c.ISVCDeploymentMode, "isvc-deployment-mode", "all", flagDescISVCDeploymentMode)
-	_ = fs.SetAnnotation("isvc-deployment-mode", api.AnnotationValidValues, []string{"all", "serverless", "modelmesh"})
+	fs.StringVar(&c.ISVCDeploymentMode, "isvc-deployment-mode", deploymentModeAll, flagDescISVCDeploymentMode)
+	_ = fs.SetAnnotation("isvc-deployment-mode", api.AnnotationValidValues, []string{deploymentModeAll, "serverless", "modelmesh"})
 	fs.BoolVar(&c.FromStdin, "from-stdin", false, stdin.FlagDesc)
 
 	// Throttling settings
@@ -286,7 +289,6 @@ func (c *Command) Complete() error {
 	// Parse stdin configuration if --from-stdin is specified
 	if c.FromStdin {
 		if err := c.parseStdinConfig(); err != nil {
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(clierrors.ExitValidation, err)
 		}
 	}
@@ -341,7 +343,7 @@ func (c *Command) Validate() error {
 	}
 
 	// Validate ISVC deployment mode filter
-	validModes := []string{"all", "serverless", "modelmesh"}
+	validModes := []string{deploymentModeAll, "serverless", "modelmesh"}
 	if !slices.Contains(validModes, c.ISVCDeploymentMode) {
 		return fmt.Errorf("invalid isvc-deployment-mode: %s (must be one of: all, serverless, modelmesh)", c.ISVCDeploymentMode)
 	}
@@ -396,7 +398,6 @@ func (c *Command) Run(ctx context.Context) error {
 
 	// Reject downgrades when explicit --target-version is provided
 	if targetVersion.LT(*currentVersion) {
-		//nolint:wrapcheck // NewExitCodeError is a same-module constructor, not an external error
 		return clierrors.NewExitCodeError(clierrors.ExitValidation,
 			fmt.Errorf("target version %s is older than current version %s (downgrades not supported)",
 				c.TargetVersion, currentVersion.String()))
@@ -416,8 +417,6 @@ func (c *Command) configureCheckSettings() {
 }
 
 // runLintMode validates current cluster state.
-//
-//nolint:unparam // keep explicit error return value
 func (c *Command) runLintMode(_ context.Context, currentVersion *semver.Version) error {
 	c.IO.Fprintln()
 	outputVersionInfo(c.IO.Out(), &VersionInfo{
@@ -532,7 +531,6 @@ func (c *Command) evaluateVerdict(results []check.CheckExecution) error {
 	}
 
 	if hasProhibited || hasBlocking {
-		//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 		return clierrors.NewExitCodeError(
 			clierrors.ExitError,
 			fmt.Errorf("%w: %s", clierrors.ErrLintBlocked, msgProhibitedOrBlocking),
@@ -540,7 +538,6 @@ func (c *Command) evaluateVerdict(results []check.CheckExecution) error {
 	}
 
 	if hasAdvisory {
-		//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 		return clierrors.NewExitCodeError(
 			clierrors.ExitWarning,
 			fmt.Errorf("%w: %s", clierrors.ErrLintAdvisory, msgAdvisoryFindings),
@@ -588,12 +585,10 @@ func resolveExitError(execSummary execErrorSummary, findingsErr error, outputFor
 		if clierrors.IsHigherPriority(execSummary.exitCode, findingsExitCode) ||
 			execSummary.exitCode == findingsExitCode {
 			if findingsErr != nil {
-				//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 				return clierrors.NewExitCodeError(execSummary.exitCode,
 					fmt.Errorf(msgCheckExecErrors, execSummary.err))
 			}
 
-			//nolint:wrapcheck // NewExitCodeError is a same-module constructor
 			return clierrors.NewExitCodeError(execSummary.exitCode,
 				fmt.Errorf(msgInfrastructureErrors+": %w", execSummary.err))
 		}
@@ -601,7 +596,7 @@ func resolveExitError(execSummary execErrorSummary, findingsErr error, outputFor
 
 	if findingsErr != nil {
 		if outputFormat == OutputFormatTable {
-			return clierrors.NewAlreadyHandledError(findingsErr) //nolint:wrapcheck // wrapping is done by NewAlreadyHandledError
+			return clierrors.NewAlreadyHandledError(findingsErr)
 		}
 
 		return findingsErr

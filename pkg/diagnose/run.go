@@ -3,7 +3,7 @@ package diagnose
 import (
 	"context"
 	"fmt"
-	"sort"
+	"slices"
 	"time"
 
 	"github.com/opendatahub-io/opendatahub-operator/pkg/clusterhealth"
@@ -89,7 +89,7 @@ func correlate(ctx context.Context, cfg Config) []*clusterhealth.ComponentStatus
 		for name := range clusterhealth.KnownComponents {
 			names = append(names, name)
 		}
-		sort.Strings(names)
+		slices.Sort(names)
 	}
 
 	results := make([]*clusterhealth.ComponentStatusResult, 0, len(names))

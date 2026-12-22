@@ -3,6 +3,7 @@ package discovery
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -95,7 +96,7 @@ func isOpenShiftAIGroup(group string) bool {
 		"serving.knative.dev",
 	}
 
-	allPrefixes := append(append(odhPrefixes, rhaiPrefixes...), kubeflowPrefixes...)
+	allPrefixes := slices.Concat(odhPrefixes, rhaiPrefixes, kubeflowPrefixes)
 
 	for _, prefix := range allPrefixes {
 		if strings.HasSuffix(group, prefix) || group == prefix {

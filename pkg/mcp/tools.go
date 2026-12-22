@@ -28,7 +28,15 @@ import (
 	utilclient "github.com/opendatahub-io/odh-cli/pkg/util/client"
 )
 
-const outputJSON = "json"
+const (
+	outputJSON = "json"
+
+	// statusSectionOperator is the odh_status "operator" section.
+	statusSectionOperator = "operator"
+
+	// diagnosticLayerOperator is the odh_status "operator" diagnostic layer.
+	diagnosticLayerOperator = "operator"
+)
 
 func parseDuration(request mcp.CallToolRequest, key, fallback string) (time.Duration, error) {
 	raw := request.GetString(key, fallback)
@@ -93,9 +101,9 @@ func statusTool(configFlags *genericclioptions.ConfigFlags) toolDefinition {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithBoolean("verbose", mcp.Description("Show per-item details for each section")),
 		mcp.WithArray("sections", mcp.Description("Limit output to specific sections"),
-			mcp.WithStringEnumItems([]string{"nodes", "deployments", "pods", "events", "quotas", "operator", "dsci", "dsc"})),
+			mcp.WithStringEnumItems([]string{"nodes", "deployments", "pods", "events", "quotas", statusSectionOperator, "dsci", "dsc"})),
 		mcp.WithArray("layers", mcp.Description("Limit output to specific layers"),
-			mcp.WithStringEnumItems([]string{"infrastructure", "workload", "operator"})),
+			mcp.WithStringEnumItems([]string{"infrastructure", "workload", diagnosticLayerOperator})),
 		mcp.WithString("timeout", mcp.Description("Maximum time to wait (Go duration, e.g. '30s')"), mcp.DefaultString("30s")),
 		mcp.WithString("apps_namespace", mcp.Description("Override the applications namespace")),
 		mcp.WithString("operator_namespace", mcp.Description("Override the operator namespace")),
@@ -409,7 +417,7 @@ func logsTool(configFlags *genericclioptions.ConfigFlags) toolDefinition {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("target", mcp.Required(),
 			mcp.Description("Log target: 'operator' or a component name (e.g. dashboard, kserve, ray)"),
-			mcp.Enum(append([]string{"operator"}, resources.ComponentNames()...)...)),
+			mcp.Enum(append([]string{logs.TargetOperator}, resources.ComponentNames()...)...)),
 		mcp.WithInteger("tail", mcp.Description("Number of recent log lines to display (default: all)"), mcp.DefaultNumber(-1)),
 		mcp.WithString("since", mcp.Description("Only return logs newer than a relative duration (e.g. 5s, 2m, 3h)")),
 		mcp.WithBoolean("previous", mcp.Description("Show logs from previous terminated container")),

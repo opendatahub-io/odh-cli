@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -25,7 +25,8 @@ import (
 )
 
 const (
-	targetOperator = "operator"
+	// TargetOperator is the logs target selecting operator pods instead of a component.
+	TargetOperator = "operator"
 
 	// componentLabelSelector finds component pods by their part-of label.
 	// The label value must match the component key in resources.ComponentCRResourceTypes
@@ -95,13 +96,13 @@ var ValidTargets []string
 //nolint:gochecknoinits // One-time initialization of static target list
 func init() {
 	ValidTargets = make([]string, 0, 1+len(resources.ComponentCRResourceTypes))
-	ValidTargets = append(ValidTargets, targetOperator)
+	ValidTargets = append(ValidTargets, TargetOperator)
 
 	for name := range resources.ComponentCRResourceTypes {
 		ValidTargets = append(ValidTargets, name)
 	}
 
-	sort.Strings(ValidTargets[1:]) // Sort components, keep operator first
+	slices.Sort(ValidTargets[1:]) // Sort components, keep operator first
 }
 
 // Command implements the logs command.
@@ -156,7 +157,7 @@ func (c *Command) Complete() error {
 
 // Validate checks command arguments and flags.
 func (c *Command) Validate() error {
-	if c.Target == targetOperator {
+	if c.Target == TargetOperator {
 		return nil
 	}
 
@@ -177,7 +178,7 @@ func (c *Command) Run(ctx context.Context) error {
 	var pods []*corev1.Pod
 	var err error
 
-	if c.Target == targetOperator {
+	if c.Target == TargetOperator {
 		pods, err = c.discoverOperatorPods(ctx)
 	} else {
 		pods, err = c.discoverComponentPods(ctx)

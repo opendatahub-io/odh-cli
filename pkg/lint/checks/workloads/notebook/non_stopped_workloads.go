@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"sort"
+	"slices"
 	"strings"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -245,7 +245,7 @@ func (c *NonStoppedWorkloadsCheck) FormatVerboseOutput(out io.Writer, dr *result
 			reasons = append(reasons, reason)
 		}
 
-		sort.Strings(reasons)
+		slices.Sort(reasons)
 
 		for _, reason := range reasons {
 			objs := waitingByReason[reason]
@@ -276,11 +276,11 @@ func writeNamespaceGroups(
 		namespaces = append(namespaces, ns)
 	}
 
-	sort.Strings(namespaces)
+	slices.Sort(namespaces)
 
 	for _, ns := range namespaces {
 		names := nsMap[ns]
-		sort.Strings(names)
+		slices.Sort(names)
 
 		nsHeader := "namespace: " + ns
 		if requesters != nil {

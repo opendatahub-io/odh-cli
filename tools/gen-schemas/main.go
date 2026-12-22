@@ -15,7 +15,7 @@ import (
 	"github.com/opendatahub-io/odh-cli/pkg/lint/check/result"
 )
 
-const schemaFileMode = 0o644
+const schemaFileMode = 0o600
 
 type schemaTarget struct {
 	name   string

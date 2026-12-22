@@ -66,8 +66,6 @@ type mutateCommand interface {
 }
 
 // runCommand executes the Complete/Validate/Run lifecycle with error handling.
-//
-//nolint:wrapcheck // HandleError returns an already-handled error
 func runCommand(cmd *cobra.Command, c command, outputFormat string) error {
 	if err := c.Complete(); err != nil {
 		return clierrors.HandleError(cmd, err, outputFormat)

@@ -20,7 +20,7 @@ import (
 const (
 	testNamespace   = "test-ns"
 	testHostname    = "ogx.apps.example.com"
-	testTLSSecret   = "ogx-tls" //nolint:gosec // Secret name in test data, not a credential.
+	testTLSSecret   = "ogx-tls" // Secret name in test data, not a credential.
 	currentVersion  = "3.5.0"
 	targetVersion   = "3.6.0"
 	managedState    = "Managed"

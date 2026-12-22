@@ -1,11 +1,12 @@
 package lint
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
 	"path"
-	"sort"
+	"slices"
 	"time"
 
 	"k8s.io/cli-runtime/pkg/genericclioptions"
@@ -284,7 +285,6 @@ type LintOutput struct {
 // 2. Kind (alphabetically within each group)
 // 3. Name (alphabetically within each kind).
 func FlattenResults(resultsByGroup map[check.CheckGroup][]check.CheckExecution) []check.CheckExecution {
-	//nolint:prealloc // Small result set; extra iteration to calculate capacity isn't worth the complexity.
 	flattened := make([]check.CheckExecution, 0)
 
 	// Iterate through groups in canonical order
@@ -292,13 +292,13 @@ func FlattenResults(resultsByGroup map[check.CheckGroup][]check.CheckExecution) 
 		groupResults := resultsByGroup[group]
 
 		// Sort within group by Kind, then by Name
-		sort.Slice(groupResults, func(i, j int) bool {
+		slices.SortFunc(groupResults, func(a, b check.CheckExecution) int {
 			// First compare by Kind
-			if groupResults[i].Result.Kind != groupResults[j].Result.Kind {
-				return groupResults[i].Result.Kind < groupResults[j].Result.Kind
+			if c := cmp.Compare(a.Result.Kind, b.Result.Kind); c != 0 {
+				return c
 			}
 			// If Kind is the same, compare by Name
-			return groupResults[i].Result.Name < groupResults[j].Result.Name
+			return cmp.Compare(a.Result.Name, b.Result.Name)
 		})
 
 		flattened = append(flattened, groupResults...)

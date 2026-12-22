@@ -1,9 +1,10 @@
 package check
 
 import (
+	"cmp"
 	"fmt"
 	"io"
-	"sort"
+	"slices"
 	"strings"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -91,7 +92,7 @@ func groupByNamespace(objects []metav1.PartialObjectMetadata) []namespaceGroup {
 		namespaces = append(namespaces, ns)
 	}
 
-	sort.Strings(namespaces)
+	slices.Sort(namespaces)
 
 	groups := make([]namespaceGroup, 0, len(namespaces))
 	for _, ns := range namespaces {
@@ -164,16 +165,16 @@ func (f *EnhancedVerboseFormatter) FormatVerboseOutput(out io.Writer, dr *result
 	for ns := range nsMap {
 		namespaces = append(namespaces, ns)
 	}
-	sort.Strings(namespaces)
+	slices.Sort(namespaces)
 
 	for idx, ns := range namespaces {
 		objects := nsMap[ns]
-		sort.Slice(objects, func(i, j int) bool {
-			if objects[i].crdFQN != objects[j].crdFQN {
-				return objects[i].crdFQN < objects[j].crdFQN
+		slices.SortFunc(objects, func(a, b qualifiedObject) int {
+			if c := cmp.Compare(a.crdFQN, b.crdFQN); c != 0 {
+				return c
 			}
 
-			return objects[i].name < objects[j].name
+			return cmp.Compare(a.name, b.name)
 		})
 
 		if ns == "" {

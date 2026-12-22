@@ -1,8 +1,9 @@
 package deps
 
 import (
+	"cmp"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -214,8 +215,8 @@ func (m *Manifest) GetDependencies() []DependencyInfo {
 		deps = append(deps, info)
 	}
 
-	sort.Slice(deps, func(i, j int) bool {
-		return deps[i].Name < deps[j].Name
+	slices.SortFunc(deps, func(a, b DependencyInfo) int {
+		return cmp.Compare(a.Name, b.Name)
 	})
 
 	return deps

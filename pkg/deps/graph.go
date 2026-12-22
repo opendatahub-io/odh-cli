@@ -3,7 +3,7 @@ package deps
 import (
 	"context"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/spf13/pflag"
@@ -139,7 +139,7 @@ func buildDepMap(manifest *Manifest) map[string][]string {
 			transDeps = append(transDeps, toDisplayName(depName))
 		}
 
-		sort.Strings(transDeps)
+		slices.Sort(transDeps)
 		depMap[name] = transDeps
 	}
 

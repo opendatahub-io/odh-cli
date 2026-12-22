@@ -40,7 +40,7 @@ GOEXPERIMENT ?=
 GO_BUILD_TAGS ?=
 
 ## Tools
-GOLANGCI_VERSION ?= v2.8.0
+GOLANGCI_VERSION ?= v2.16.0
 GOLANGCI ?= go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)
 GOVULNCHECK_VERSION ?= latest
 GOVULNCHECK ?= go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)

@@ -116,8 +116,7 @@ func Classify(err error) *StructuredError {
 	// When an ExitCodeError wraps a plain (unclassifiable) error, derive the
 	// structured fields from the explicit exit code so the JSON/YAML output
 	// reflects the intended category rather than falling through to INTERNAL.
-	var exitErr *ExitCodeError
-	if errors.As(err, &exitErr) {
+	if exitErr, ok := errors.AsType[*ExitCodeError](err); ok {
 		return classifyFromExitCode(exitErr.Code, err)
 	}
 
@@ -242,8 +241,7 @@ func isPermissionError(err error) bool {
 }
 
 func isNetworkTimeout(err error) bool {
-	var netErr net.Error
-	if errors.As(err, &netErr) {
+	if netErr, ok := errors.AsType[net.Error](err); ok {
 		return netErr.Timeout()
 	}
 
